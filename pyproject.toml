@@ -1,0 +1,9 @@
+[project]
+name = "ntn-rf-planner"
+version = "0.5.5"
+description = "NTN RF Planner - Satellite Coverage Studio (50-60% Milestone: 3GPP TR 38.811 & BPP Stochastic Geometry)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
