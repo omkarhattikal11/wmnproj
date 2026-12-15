@@ -31,6 +31,11 @@ class TerminalType(str, Enum):
     VSAT = "VSAT"
 
 
+class PayloadType(str, Enum):
+    TRANSPARENT = "Transparent (Bent-Pipe)"
+    REGENERATIVE = "Regenerative (On-Board gNB)"
+
+
 @dataclass(frozen=True)
 class TerminalProfile:
     """Ground terminal RF characteristics (3GPP TR 38.811 / TR 38.821)."""
@@ -261,6 +266,13 @@ class ScenarioConfig:
     channel_condition: Literal["Expected (LoS/NLoS Blend)", "Force LoS", "Force NLoS"] = (
         "Expected (LoS/NLoS Blend)"
     )
+
+    # Payload, Multi-Connectivity & IMT-2020 (Papers [1], [4], [13], [15])
+    payload_type: PayloadType = PayloadType.TRANSPARENT
+    gateway_elevation_deg: float = 35.0
+    num_rx_antennas: int = 2
+    enable_terrestrial_layer: bool = False
+    user_traffic_density_per_km2: float = 0.05
 
     # Paper [9] Stochastic Geometry
     path_loss_exponent: float = 2.0
