@@ -42,28 +42,34 @@ class BPPParams:
     fading: str = "Rayleigh"  # "Rayleigh" (Theorem 1/3) or "Non-fading" (Theorem 2/4)
 
 
-def params_from_scenario(scenario: ScenarioConfig, sidelobe_suppression_db: float = 10.0) -> BPPParams:
-    """Map real RF planner parameters to effective Paper [9] BPP parameters.
+def params_from_scenario(
+    scenario: ScenarioConfig,
+    sidelobe_suppression_db: float = 10.0,
+    fading: str = "Rayleigh",
+) -> BPPParams:
+    """Map the planner's RF settings onto Paper [9] BPP parameters.
 
-    With path-loss reference at r = 1 km:
-      P_rx(1 km) [dBW] = EIRP - FSPL(1 km, fc) + (G/T) + 10*log10(k_B * T_0?) ->
-    Specifically, SNR(r) = (EIRP + G_rx - FSPL(1 km, fc) - L_impl) / (k_B * T_sys * W) * r^{-alpha}.
-    Fixing noise_w = k_B * T_sys * (B / K), we solve for effective ps_w at 1 km reference
-    so that SNR(r_0) at alpha=2 matches the physical link budget FSPL at r_0 km!
+    Paper [9] writes the received power from a satellite at distance r (km) as
+    P * G * r^(-alpha). With alpha = 2 this is exactly free-space loss, so we choose
+    the reference power P_s (at r = 1 km) so that the BPP SNR equals the physical
+    link budget without clutter or atmosphere:
+
+        SNR(r) = EIRP - FSPL(1 km, f_c) - 20*log10(r) + G/T - k_B - 10*log10(W) - L_misc
+
+    The terminal G/T is split as G_rx = G/T + 10*log10(T_ref) with T_ref = 290 K, so
+    the noise power is k_B * T_ref * W, where W = B / K is the per-channel bandwidth.
+    Interfering satellites are seen through their side lobes, ``sidelobe_suppression_db``
+    below the serving power.
     """
     n_total = max(1, scenario.num_planes * scenario.sats_per_plane)
     k_ch = max(1, scenario.reuse_factor)
     w_hz = max(1e3, (scenario.bandwidth_mhz * 1e6) / k_ch)
 
-    # Effective thermal noise referenced to G/T: noise_w = k_B * W / (10^((G/T)/10))?
-    # Better: split G_rx and T_sys cleanly, or normalize T_sys = 290 K and fold G/T into ps_w:
-    # C/N = EIRP - FSPL(1km) - 10*alpha*log10(r_km) + (G/T) - impl - k_B - 10*log10(W)
     t_ref_k = 290.0
     noise_dbw = K_BOLTZMANN_DBW_K_HZ + 10.0 * math.log10(t_ref_k) + 10.0 * math.log10(w_hz)
     fspl_1km_db = float(free_space_path_loss_db(1.0, scenario.freq_ghz))
-    # G/T = G_rx - 10*log10(T_sys) => G_rx_eff at T_ref = (G/T) + 10*log10(T_ref)
     g_rx_eff_db = scenario.terminal_g_over_t_db_k + 10.0 * math.log10(t_ref_k)
-    ps_eff_dbw = scenario.eirp_dbw - fspl_1km_db + g_rx_eff_db - 2.0  # 2 dB misc/impl margin
+    ps_eff_dbw = scenario.eirp_dbw - fspl_1km_db + g_rx_eff_db - 2.0  # 2 dB implementation/misc loss
     pi_eff_dbw = ps_eff_dbw - max(0.0, sidelobe_suppression_db)
 
     return BPPParams(
@@ -75,7 +81,7 @@ def params_from_scenario(scenario: ScenarioConfig, sidelobe_suppression_db: floa
         noise_w=10.0 ** (noise_dbw / 10.0),
         alpha=scenario.path_loss_exponent,
         min_elevation_deg=scenario.min_elevation_deg,
-        fading="Rayleigh" if scenario.path_loss_exponent > 2.2 else "Rayleigh",
+        fading=fading,
     )
 
 

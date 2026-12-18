@@ -45,7 +45,7 @@ class TerminalProfile:
 
 
 TERMINAL_PRESETS: dict[TerminalType, TerminalProfile] = {
-    # Handheld (3GPP TR 38.821 Class 3 / S-band UE baseline): omnidirectional 0 dBi, ~7 dB NF, G/T ~ -31.6 dB/K
+    # Handheld (3GPP TR 38.821 UE parameters): 0 dBi, NF 7 dB, T_a 290 K => G/T ~ -31.6 dB/K
     TerminalType.HANDHELD: TerminalProfile(
         terminal_type=TerminalType.HANDHELD,
         antenna_gain_dbi=0.0,
@@ -55,11 +55,11 @@ TERMINAL_PRESETS: dict[TerminalType, TerminalProfile] = {
         implementation_loss_db=1.5,
         polarization_loss_db=0.5,
     ),
-    # VSAT (3GPP TR 38.811 / TR 38.821 directional aperture): ~39.7 dBi @ Ka, G/T ~ 15.9 dB/K
+    # VSAT (3GPP TR 38.821 UE parameters, Ka-band): 39.7 dBi, NF 1.2 dB, T_a 150 K => G/T ~ 15.9 dB/K
     TerminalType.VSAT: TerminalProfile(
         terminal_type=TerminalType.VSAT,
         antenna_gain_dbi=39.7,
-        noise_figure_db=2.0,
+        noise_figure_db=1.2,
         antenna_temp_k=150.0,
         g_over_t_db_k=15.9,
         implementation_loss_db=1.0,
@@ -264,7 +264,6 @@ class ScenarioConfig:
 
     # Paper [9] Stochastic Geometry
     path_loss_exponent: float = 2.0
-    nakagami_m: float = 1.0
     tx_power_w: float = 10.0
 
     # Ground Target & ROI

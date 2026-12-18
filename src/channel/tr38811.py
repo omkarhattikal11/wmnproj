@@ -18,7 +18,7 @@ REFERENCE_ANGLES_DEG = np.array([10, 20, 30, 40, 50, 60, 70, 80, 90], dtype=floa
 
 # Table 6.6.1-1: LoS probability [0..1] for elevation angles 10..90 deg
 LOS_PROB_TABLE: dict[EnvironmentType, np.ndarray] = {
-    EnvironmentType.DENSE_URBAN: np.array([0.282, 0.331, 0.398, 0.468, 0.537, 0.612, 0.738, 0.820, 0.981]),
+    EnvironmentType.DENSE_URBAN: np.array([0.282, 0.331, 0.398, 0.468, 0.537, 0.612, 0.726, 0.805, 0.919]),
     EnvironmentType.URBAN: np.array([0.246, 0.386, 0.493, 0.613, 0.726, 0.805, 0.919, 0.968, 0.992]),
     EnvironmentType.SUBURBAN: np.array([0.782, 0.869, 0.919, 0.929, 0.935, 0.940, 0.949, 0.952, 0.998]),
     EnvironmentType.RURAL: np.array([0.782, 0.869, 0.919, 0.929, 0.935, 0.940, 0.949, 0.952, 0.998]),
