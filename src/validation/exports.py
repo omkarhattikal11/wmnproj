@@ -6,7 +6,6 @@ import json
 from datetime import datetime, timezone
 
 from src.coverage.grid import ROIGridResult, TargetEvaluation
-from src.evaluation.imt2020_and_optimizer import IMT2020Report
 from src.models import ScenarioConfig
 
 
@@ -68,7 +67,6 @@ def generate_stk_and_json_report(
     scenario: ScenarioConfig,
     target_eval: TargetEvaluation,
     roi_grid: ROIGridResult,
-    imt_report: IMT2020Report,
 ) -> str:
     """Export structured JSON scenario & Ansys STK / benchmark summary."""
     srv = target_eval.serving_satellite
@@ -81,7 +79,6 @@ def generate_stk_and_json_report(
             "inclination_deg": scenario.inclination_deg,
             "num_planes": scenario.num_planes,
             "sats_per_plane": scenario.sats_per_plane,
-            "payload_type": scenario.payload_type.value,
             "freq_ghz": scenario.freq_ghz,
             "bandwidth_mhz": scenario.bandwidth_mhz,
             "eirp_dbw": scenario.eirp_dbw,
@@ -89,7 +86,6 @@ def generate_stk_and_json_report(
             "reuse_factor": scenario.reuse_factor,
             "terminal_type": scenario.terminal_type.value,
             "terminal_g_over_t_db_k": scenario.terminal_g_over_t_db_k,
-            "num_rx_antennas": scenario.num_rx_antennas,
             "environment": scenario.environment.value,
             "min_elevation_deg": scenario.min_elevation_deg,
             "target_lat_deg": scenario.target_lat,
@@ -115,12 +111,6 @@ def generate_stk_and_json_report(
             "area_coverage_pct": round(roi_grid.area_coverage_pct, 2),
             "mean_visible_sats": round(roi_grid.mean_visible_sats, 2),
             "mean_throughput_mbps": round(roi_grid.mean_throughput_mbps, 2),
-        },
-        "imt2020_summary": {
-            "overall_status": imt_report.overall_status_active,
-            "pass_1rx": imt_report.pass_count_1rx,
-            "pass_2rx": imt_report.pass_count_2rx,
-            "total_checks": imt_report.total_checks,
         },
     }
     return json.dumps(payload, indent=2)

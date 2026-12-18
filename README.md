@@ -1,25 +1,23 @@
 # NTN RF Planner – Satellite Coverage Studio
 
-Interactive 5G/6G Non-Terrestrial Network (NTN) RF coverage, link-budget, dynamic pass, and stochastic-geometry studio (**100% Review 1 Implementation**).
+Interactive 5G/6G Non-Terrestrial Network (NTN) RF coverage, link-budget, and stochastic-geometry planner.
 
-## Implemented Literature & Engineering Stack
-- **Orbit, Payload & Time-Series (Papers [1], [8], [14])**:
-  - Walker-Delta parametric constellations + `Skyfield` / `SGP4` TLE propagation (bundled offline LEO/MEO/GEO TLEs + live CelesTrak).
-  - **Transparent (Bent-Pipe)** vs. **Regenerative (On-Board gNB)** payload RTT and 3GPP Rel-17 HARQ process sizing.
-  - Dynamic pass timelines (elevation, Doppler shift & Doppler rate, SNR/SINR, handovers, and visibility windows).
-- **3GPP NTN Channel & Link Budget (Paper [5])**:
-  - 3GPP TR 38.811 V15.4.0 elevation-dependent FSPL, LoS probability (`Table 6.6.1-1`), clutter loss & shadow fading (`Tables 6.6.2-1..3`), and scintillation (`Clause 6.6.6`).
-  - `ITU-Rpy` (`itur`) gaseous, cloud, and rain attenuation across `Handheld` and `VSAT` terminals (`1-Rx` / `2-Rx`).
-- **Multi-Beam & Multi-Connectivity (Papers [3], [4])**:
-  - Co-channel SINR evaluation, dual-satellite diversity & differential delay $\Delta\tau$, and hybrid **NTN + Terrestrial 5G gNB** coverage overlay.
-- **Stochastic Geometry Analytical Suite (Papers [9], [10], [11], [12])**:
-  - **Paper [9]** Spherical BPP analytical coverage $P_c(T)$, average rate $\bar{C}$, Monte Carlo verification, and effective satellite count $N_{\text{eff}}(\phi_i, \phi_u)$.
-  - **Paper [10]** Orbit-aware **Cox Point Process** (LEO & MEO) void probability & coverage.
-  - **Paper [12]** TR 38.811 distance/elevation-dependent shadowing analytics.
-- **IMT-2020 Scorecard, Constellation Optimizer & Validation Exports (Papers [13], [15])**:
-  - Automated ITU IMT-2020 Satellite RIT pass/fail scorecard (`1-Rx` vs `2-Rx`).
-  - Joint **(Altitude $h$, Beamwidth $\psi$)** coverage optimizer.
-  - Downloadable **MATLAB Satellite Communications Toolbox** (`.m`), **Ansys STK / JSON**, and **CSV** validation exports.
+**Scope:** this project implements two papers from the Review 1 literature survey — **Paper [5]** and **Paper [9]**.
+
+## Implemented Papers
+- **Paper [5] — 3GPP NTN Channel & Link Budget** (*X. Lin et al., IEEE Comm. Standards Mag., Dec. 2021 / 3GPP TR 38.811 V15.4.0*):
+  - Elevation-dependent Free-Space Path Loss (FSPL), LoS probability (`Table 6.6.1-1`), clutter loss (`CL`), and shadow fading (`sigma_SF`) across `Dense Urban`, `Urban`, `Suburban`, and `Rural` environments and `S-band` / `Ka-band`.
+  - ITU-R slant-path atmospheric attenuation (gaseous, cloud, rain) via `itur` (`ITU-Rpy`) + TR 38.811 Clause 6.6.6 scintillation.
+  - End-to-end downlink link budget for `Handheld` and `VSAT` terminals (`C/N0`, `SNR`, `Link Margin`, shadow-fading reliability, and capped throughput).
+- **Paper [9] — Stochastic Geometry Analytical Validator** (*N. Okati et al., IEEE TCOM, Aug. 2020*):
+  - Spherical Binomial Point Process (BPP) analytical downlink coverage probability `P_c(T)` and average achievable rate `C_bar` for Rayleigh (`Theorems 1 & 3`) and Non-fading (`Theorems 2 & 4`) channels.
+  - Monte Carlo BPP validation and latitude-specific effective satellite count `N_eff(phi_i, phi_u)` fitting for Walker-Delta constellations.
+
+## Supporting Tools (Review 1 tools table)
+- Orbit data: Walker-Delta constellations, Skyfield/SGP4 propagation of bundled TLEs (**synthetic** presets, names ending in `-SIM`) or live CelesTrak TLEs.
+- Satellite pass timeline over the target: elevation, Paper [5] path loss and SNR, delay, Doppler, and visibility windows.
+- Maps: 2D Folium heatmaps and a 3D Plotly globe.
+- Validation exports: MATLAB Satellite Communications Toolbox script (`.m`), Ansys STK/JSON report, and link-budget CSV (to be run in those tools).
 
 ## Quick Start
 ```bash
